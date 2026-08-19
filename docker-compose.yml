@@ -1,0 +1,31 @@
+# MyWhat_app Platform — example Traefik + Let's Encrypt setup.
+# Serves the app + API on your own domain with automatic HTTPS.
+# Replace every placeholder below (domain, network name) with your own values.
+
+services:
+  mywhatapp:
+    build: .
+    container_name: mywhatapp-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      # persist agent file uploads across rebuilds
+      - mywhatapp_uploads:/app/public/uploads
+    networks:
+      - web
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mywhatapp.rule=Host(`app.your-domain.example.com`)
+      - traefik.http.routers.mywhatapp.entrypoints=websecure
+      - traefik.http.routers.mywhatapp.tls.certresolver=letsencrypt
+      - traefik.http.services.mywhatapp.loadbalancer.server.port=8080
+
+networks:
+  web:
+    external: true
+    # the name of your own external reverse-proxy network — change this
+    name: your-reverse-proxy-network
+
+volumes:
+  mywhatapp_uploads:

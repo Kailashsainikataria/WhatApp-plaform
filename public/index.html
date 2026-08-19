@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>MyWhat_app Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{
+    --bg:#FBFBFC; --bg-soft:#F3F3F6; --card:#FFFFFF;
+    --ink:#191922; --ink-2:#3E3E4A; --muted:#8B8B96; --line:#ECECF1; --line-2:#F3F3F6;
+    --brand:#6E56CF; --brand-d:#5A44B5; --brand-soft:#F1EDFC; --brand-ring:rgba(110,86,207,.16);
+    --mint:#0F9E8E; --mintbg:#E6F6F2; --peach:#DD6B45; --peachbg:#FCEAE2;
+    --sky:#3E7BFA; --skybg:#EAF1FF; --rose:#E0537B; --rosebg:#FBEAF0;
+    --ok:#12946A; --okbg:#E6F5EE; --warn:#B07A12; --warnbg:#FAF1DD;
+    --err:#DA3A53; --errbg:#FCEAED; --info:#3E7BFA; --infobg:#EAF1FF;
+    --wa:#22C35E;
+    --sh-sm:0 1px 2px rgba(24,24,40,.05);
+    --sh:0 6px 20px -10px rgba(24,24,50,.15),0 1px 2px rgba(24,24,40,.04);
+    --sh-lg:0 24px 64px -24px rgba(24,24,60,.26);
+    --r:14px; --r-sm:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body,#root{height:100%}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;
+    letter-spacing:-.006em;line-height:1.5;
+    background:radial-gradient(1100px 680px at 100% -12%,#F4F0FF 0%,transparent 52%),
+               radial-gradient(1000px 640px at -8% 112%,#E9F6F1 0%,transparent 52%),var(--bg);background-attachment:fixed}
+  ::selection{background:var(--brand-soft)}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-thumb{background:#DEDEE6;border-radius:9px;border:3px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:#CBCBD6;background-clip:content-box}
+
+  /* ---- primitives ---- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-sm);position:relative}
+  .card.pad{padding:22px}
+  .card.hoverable{transition:transform .2s cubic-bezier(.32,.72,0,1),box-shadow .2s,border-color .2s}
+  .card.hoverable:hover{box-shadow:var(--sh);transform:translateY(-2px);border-color:#E3E3EA}
+
+  .btn{border:none;border-radius:var(--r-sm);padding:0 15px;height:38px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:#fff;letter-spacing:-.01em;
+    background:var(--brand);box-shadow:0 1px 2px rgba(90,68,181,.3),0 4px 14px -6px rgba(110,86,207,.5);
+    display:inline-flex;align-items:center;gap:7px;justify-content:center;white-space:nowrap;
+    transition:transform .15s cubic-bezier(.32,.72,0,1),background .15s,box-shadow .15s}
+  .btn:hover{background:var(--brand-d);box-shadow:0 2px 4px rgba(90,68,181,.3),0 8px 20px -6px rgba(110,86,207,.55);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.5;cursor:default;box-shadow:none;transform:none}
+  .btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line);box-shadow:var(--sh-sm)}
+  .btn.ghost:hover{background:var(--bg-soft);border-color:#DEDEE6;color:var(--ink)}
+  .btn.subtle{background:var(--brand-soft);color:var(--brand-d);box-shadow:none}
+  .btn.subtle:hover{background:#E9E3FB}
+  .btn.danger{background:var(--err);box-shadow:0 4px 14px -6px rgba(218,58,83,.5)}
+  .btn.danger:hover{background:#C62F47}
+  .btn.sm{height:31px;padding:0 11px;font-size:12.5px;border-radius:9px}
+  .btn.icon{width:34px;height:34px;padding:0;border-radius:9px}
+  .btn.icon.sm{width:30px;height:30px}
+  .btn.wa{width:44px;height:44px;border-radius:50%;padding:0;flex-shrink:0;background:var(--wa);box-shadow:0 4px 14px -4px rgba(34,195,94,.55)}
+  .btn.wa:hover{filter:brightness(1.04);background:var(--wa);transform:translateY(-1px)}
+  .btn.wa svg{transform:translateX(1px)}
+
+  label,.label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+  .field{margin-top:15px}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:0 12px;height:40px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  textarea{height:auto;padding:10px 12px;resize:vertical;line-height:1.55}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3.5px var(--brand-ring)}
+  input::placeholder,textarea::placeholder{color:#A6A6B0}
+  input[type=file]{padding:8px 12px;height:auto;background:var(--bg-soft);cursor:pointer}
+
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--bg-soft);color:var(--muted);white-space:nowrap}
+  .tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .tag.brand{background:var(--brand-soft);color:var(--brand-d)}
+  .tag.green{background:var(--okbg);color:var(--ok)} .tag.amber{background:var(--warnbg);color:var(--warn)}
+  .tag.red{background:var(--errbg);color:var(--err)} .tag.info{background:var(--infobg);color:var(--info)}
+  .tag.grey{background:var(--bg-soft);color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--ink-2);background:var(--bg-soft);border:1px solid var(--line);padding:4px 9px;border-radius:8px;max-width:100%;overflow:hidden}
+  .chip b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip .cl{color:var(--muted);font-weight:500}
+
+  .pop{position:absolute;top:100%;left:0;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-lg);z-index:30;overflow:hidden;min-width:160px;padding:6px}
+  .popitem{padding:8px 11px;font-size:12.5px;cursor:pointer;border-radius:8px;text-transform:capitalize;transition:background .12s}
+  .popitem:hover{background:var(--brand-soft);color:var(--brand-d)}
+
+  .pill{font-size:12.5px;font-weight:500;padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;transition:.15s;white-space:nowrap}
+  .pill:hover{border-color:#DEDEE6;color:var(--ink)}
+  .pill.on{background:var(--brand-soft);color:var(--brand-d);border-color:transparent;font-weight:600}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:12px 18px;border-bottom:1px solid var(--line);background:transparent}
+  td{padding:15px 18px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+  tbody tr{transition:background .12s}tbody tr:hover{background:#FAFAFC}
+  tr:last-child td{border-bottom:none}
+  .tname{font-weight:600;color:var(--ink)}.tsub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ink-2);letter-spacing:-.02em}
+
+  .phead{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .phead .htitle{font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .phead .hspace{flex:1}
+  .sect{font-size:13px;font-weight:700;margin-bottom:15px;display:flex;align-items:center;gap:8px;color:var(--ink);letter-spacing:-.01em}
+
+  .empty{padding:54px 24px;text-align:center;color:var(--muted)}
+  .empty .ei{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin:0 auto 14px;background:var(--brand-soft);color:var(--brand)}
+  .empty .et{font-size:14.5px;font-weight:600;color:var(--ink-2)}
+  .empty .ed{font-size:12.5px;margin:5px 0 18px}
+
+  .skel{background:linear-gradient(90deg,#F0F0F4 25%,#F7F7FA 37%,#F0F0F4 63%);background-size:400% 100%;animation:sk 1.3s ease infinite;border-radius:8px}
+  @keyframes sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  .spin{width:22px;height:22px;border:2.5px solid var(--brand-soft);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .center{height:100vh;display:grid;place-items:center}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(24,24,40,.4);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:20px;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{background:var(--card);border-radius:18px;width:100%;max-width:460px;box-shadow:var(--sh-lg);animation:pop .22s cubic-bezier(.32,.72,0,1);max-height:90vh;display:flex;flex-direction:column;border:1px solid var(--line)}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .modal .mhead{display:flex;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line-2)}
+  .modal .mhead .mt{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+  .modal .mbody{padding:22px;overflow-y:auto}
+  .modal .mfoot{display:flex;gap:10px;padding:16px 22px;border-top:1px solid var(--line-2)}
+  .xbtn{margin-left:auto;width:30px;height:30px;border-radius:8px;border:none;background:var(--bg-soft);color:var(--muted);cursor:pointer;display:grid;place-items:center;transition:.12s}
+  .xbtn:hover{background:#E7E7EC;color:var(--ink)}
+  .errbar{background:var(--errbg);border:1px solid #F5CDD4;color:var(--err);font-size:12.5px;padding:10px 12px;border-radius:10px;margin-top:14px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.55}
+
+  /* ---- shell (light, calm) ---- */
+  .shell{display:grid;grid-template-columns:252px 1fr;height:100vh;overflow:hidden}
+  .nav{background:#FCFCFD;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 14px}
+  .brand{display:flex;align-items:center;gap:11px;padding:8px 8px 18px}
+  .brand .bd{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#8B6FE8,#6E56CF);display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 12px -4px rgba(110,86,207,.6)}
+  .brand .bn{font-weight:700;font-size:15px;color:var(--ink);letter-spacing:-.02em}.brand .bs{font-size:10.5px;color:var(--muted)}
+  .navsec{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#AEAEB8;padding:16px 10px 6px;font-weight:600}
+  .navitem{display:flex;align-items:center;gap:11px;padding:8px 10px;cursor:pointer;font-size:13.5px;color:var(--ink-2);border-radius:9px;transition:background .13s,color .13s;font-weight:500}
+  .navitem svg{opacity:.55;transition:opacity .13s}
+  .navitem:hover{background:var(--bg-soft);color:var(--ink)}
+  .navitem.on{background:var(--brand-soft);color:var(--brand-d);font-weight:600}
+  .navitem.on svg{opacity:1}
+  .navspace{flex:1}
+  .navuser{display:flex;align-items:center;gap:10px;padding:12px 6px 4px;border-top:1px solid var(--line);margin-top:8px}
+  .uav{width:34px;height:34px;border-radius:9px;background:var(--brand-soft);color:var(--brand-d);display:grid;place-items:center;font-weight:700;font-size:12px;flex-shrink:0}
+  .uav.sm{width:32px;height:32px;font-size:11px;border-radius:9px}
+  .uav.round{border-radius:50%}
+
+  .main{overflow-y:auto;display:flex;flex-direction:column;background:var(--bg)}
+  .topbar{display:flex;align-items:center;gap:14px;padding:18px 30px;border-bottom:1px solid var(--line);background:rgba(251,251,252,.8);backdrop-filter:saturate(1.4) blur(10px);position:sticky;top:0;z-index:5}
+  .topbar h1{font-size:18px;font-weight:700;letter-spacing:-.02em}.topbar .ts{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .content{padding:28px 30px;max-width:1280px;width:100%}
+
+  /* ---- dashboard ---- */
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:1050px){.grid4{grid-template-columns:1fr 1fr}}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(214px,1fr));gap:16px;align-items:start}
+  .stat{padding:20px;display:flex;flex-direction:column;min-height:114px}
+  .stat .si{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px}
+  .stat .k{font-size:12.5px;color:var(--muted);font-weight:500}.stat .v{font-size:30px;font-weight:700;margin-top:3px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .stat.split{min-height:162px}
+  .bk{margin-top:14px;border-top:1px solid var(--line-2);padding-top:11px;overflow-y:auto;max-height:92px}
+  .bkrow{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:3px 0}
+  .bkrow .bkn{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+  .bkrow .bkv{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .av{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--brand-d);background:var(--brand-soft);flex-shrink:0}
+
+  .toggle{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff;cursor:pointer;transition:border-color .13s,background .13s}
+  .toggle:hover{border-color:#DEDEE6;background:#FCFCFD}
+  .toggle .tt{font-size:13px;font-weight:600}.toggle .td{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .sw{width:38px;height:22px;border-radius:999px;background:#D8D8DF;position:relative;flex-shrink:0;transition:.18s}
+  .sw.on{background:var(--brand)}
+  .sw:after{content:"";position:absolute;top:2.5px;left:2.5px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .sw.on:after{left:18.5px}
+
+  /* ---- broadcast ---- */
+  .cstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;text-align:center;margin-top:16px}
+  .cstats .bn{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:-.02em}.cstats .bl{font-size:10px;color:var(--muted);margin-top:2px}
+  .cmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .prog{height:6px;border-radius:999px;background:var(--bg-soft);overflow:hidden;margin-top:14px}
+  .prog>span{display:block;height:100%;background:var(--brand);transition:.4s;border-radius:999px}
+  .failreasons{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .frr{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--err);background:var(--errbg);border:1px solid #F5CDD4;border-radius:10px;padding:8px 10px}
+  .frr .frc{font-weight:700;flex-shrink:0;background:#fff;border-radius:6px;padding:0 6px;line-height:18px}
+  .frr .frt{line-height:1.45;padding-top:1px}
+
+  /* ---- agents ---- */
+  .agentgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+  @media(max-width:980px){.agentgrid{grid-template-columns:1fr}}
+  .chatbox{border:1px solid var(--line);border-radius:14px;background:var(--bg);height:310px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .bubble{max-width:82%;padding:9px 13px;border-radius:15px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .bubble.lead{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:5px}
+  .bubble.agent{align-self:flex-start;background:#fff;color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .bubble .act{font-size:10px;opacity:.75;margin-top:5px}
+  .bubble .meta{font-size:10px;opacity:.7;margin-top:4px;display:flex;gap:5px;align-items:center;justify-content:flex-end}
+  .bubble.agent .meta{justify-content:flex-start}
+  .krow{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;font-size:12.5px;background:#fff}
+  .frow{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fff}
+  .frow .fi{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);flex-shrink:0}
+  .dropzone{border:1.5px dashed #D8D8DF;border-radius:13px;padding:18px;text-align:center;background:var(--bg);transition:.15s}
+
+  /* ---- inbox (calm light) ---- */
+  .inbox{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 64px);background:var(--card)}
+  .convcol{border-right:1px solid var(--line);display:flex;flex-direction:column;background:#FCFCFD;min-width:0}
+  .convtabs{display:flex;gap:6px;padding:14px 14px 10px;overflow-x:auto;border-bottom:1px solid var(--line-2)}
+  .convtabs::-webkit-scrollbar{height:0}
+  .segtab{font-size:12px;font-weight:500;padding:6px 12px;border-radius:8px;background:var(--bg-soft);color:var(--muted);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.13s}
+  .segtab.on{background:var(--brand-soft);color:var(--brand-d);font-weight:600}
+  .convlist{overflow-y:auto;flex:1}
+  .convitem{display:flex;align-items:center;gap:11px;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line-2);transition:background .12s}
+  .convitem:hover{background:#F7F7FA}.convitem.on{background:var(--brand-soft)}
+  .badge{background:var(--brand);color:#fff;font-size:10px;font-weight:700;min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+  .convmain{overflow:hidden;background:var(--bg)}
+  .chatwrap{display:flex;flex-direction:column;height:100%}
+  .chathead{display:flex;align-items:center;gap:11px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:blur(8px)}
+  .chatinfo{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px;border-bottom:1px solid var(--line-2);background:#FCFCFD}
+  .chatscroll{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(720px 380px at 50% -6%,#F6F3FF 0%,transparent 60%),var(--bg)}
+  .chatinput{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:rgba(255,255,255,.9);backdrop-filter:blur(8px);align-items:center}
+  .wdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .bubble.lead{box-shadow:0 6px 16px -10px rgba(110,86,207,.5)}
+  .bubble.agent{box-shadow:var(--sh-sm)}
+  .emptychat{color:var(--muted)}
+  /* media in chat */
+  .mediawrap{display:flex;flex-direction:column;gap:6px;margin-bottom:2px}
+  .mediaimg{max-width:230px;max-height:260px;border-radius:12px;display:block;cursor:pointer;object-fit:cover}
+  .mediabar{display:flex;gap:14px}
+  .medialink{font-size:11.5px;font-weight:600;color:inherit;opacity:.85;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .medialink:hover{opacity:1}
+  .mediacap{font-size:13px;margin-top:1px}
+  .filecard{display:flex;align-items:center;gap:11px;background:rgba(127,127,127,.1);border:1px solid rgba(127,127,127,.18);border-radius:12px;padding:10px 12px;min-width:190px;margin-bottom:2px}
+  .filecard .ficon{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:rgba(127,127,127,.16);flex-shrink:0}
+  .filecard .fname{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .msgerr{font-size:10.5px;color:var(--err);margin-top:4px;line-height:1.35;display:flex;gap:4px;align-items:flex-start}
+
+  /* ---- login ---- */
+  .login{height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(1000px 560px at 20% -10%,#F1EDFF 0%,transparent 55%),radial-gradient(900px 520px at 100% 10%,#E8F6F1 0%,transparent 52%),var(--bg)}
+  .loginard{width:100%;max-width:400px;padding:36px 34px}
+
+  /* ---- toasts ---- */
+  .toasts{position:fixed;top:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:9px}
+  .toast{background:#fff;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:12px;padding:12px 16px;font-size:13px;font-weight:500;box-shadow:var(--sh-lg);min-width:230px;max-width:360px;animation:slidein .22s cubic-bezier(.32,.72,0,1)}
+  .toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--err)}.toast.warn{border-left-color:var(--warn)}
+  @keyframes slidein{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef} = React;
+
+// ============ API LAYER ============
+const API_BASE = "";
+const tokenStore = {
+  get:()=>localStorage.getItem("cx_token"),
+  set:(t)=>localStorage.setItem("cx_token",t),
+  clear:()=>localStorage.removeItem("cx_token"),
+};
+async function api(path, opts={}){
+  const headers = { "Content-Type":"application/json", ...(opts.headers||{}) };
+  const t = tokenStore.get();
+  if(t) headers.Authorization = "Bearer "+t;
+  const res = await fetch(API_BASE+path, { ...opts, headers, body: opts.body?JSON.stringify(opts.body):undefined });
+  if(res.status===401){ tokenStore.clear(); location.reload(); throw new Error("Session expired"); }
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || ("Error "+res.status));
+  return data;
+}
+async function uploadFile(path, formData){
+  const t = tokenStore.get();
+  const res = await fetch(API_BASE+path, { method:"POST", headers: t?{Authorization:"Bearer "+t}:{}, body:formData });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error || ("Error "+res.status));
+  return data;
+}
+const ini=n=>(n||"?").split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+
+// ============ TOASTS ============
+const toastBus={fns:new Set(),emit(t){this.fns.forEach(f=>f(t));}};
+function toast(text,type="ok"){ toastBus.emit({id:Date.now()+Math.random(),text,type}); }
+function Toaster(){
+  const [items,setItems]=useState([]);
+  useEffect(()=>{ const f=(t)=>{ setItems(x=>[...x,t]); setTimeout(()=>setItems(x=>x.filter(i=>i.id!==t.id)),3600); };
+    toastBus.fns.add(f); return ()=>toastBus.fns.delete(f); },[]);
+  return <div className="toasts">{items.map(t=><div key={t.id} className={"toast "+t.type}>{t.text}</div>)}</div>;
+}
+
+// ============ ICONS ============
+function Icon({name,size=18}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.7,strokeLinecap:"round",strokeLinejoin:"round"};
+  const g={
+    dashboard:<g><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></g>,
+    phone:<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/>,
+    template:<g><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></g>,
+    megaphone:<path d="M3 11v2a1 1 0 0 0 1 1h1l4 4V6L5 10H4a1 1 0 0 0-1 1zM15 8a4 4 0 0 1 0 8M13 6l6-3v18l-6-3"/>,
+    inbox:<path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>,
+    robot:<g><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M8 4h8M9 13h.01M15 13h.01M9.5 17h5"/></g>,
+    users:<path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>,
+    team:<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M18 3.1a4 4 0 0 1 0 7.8"/>,
+    plug:<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/>,
+    plus:<path d="M12 5v14M5 12h14"/>,
+    trash:<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>,
+    upload:<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>,
+    back:<path d="M19 12H5M12 19l-7-7 7-7"/>,
+    logout:<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>,
+    file:<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/>,
+    calendar:<g><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></g>,
+    edit:<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>,
+    paperclip:<path d="M21.4 11.05l-8.49 8.49a5 5 0 0 1-7.07-7.07l8.49-8.49a3.33 3.33 0 0 1 4.71 4.71l-8.5 8.49a1.67 1.67 0 0 1-2.36-2.36l7.79-7.78"/>,
+    download:<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>,
+    check:<path d="M20 6L9 17l-5-5"/>,
+    x:<path d="M18 6L6 18M6 6l12 12"/>,
+    search:<g><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></g>,
+  };
+  return <svg {...p}>{g[name]||null}</svg>;
+}
+
+// ============ SHARED ============
+function Empty({icon,title,hint,cta,onCta}){
+  return <div className="empty">
+    <div className="ei"><Icon name={icon||"inbox"} size={22}/></div>
+    <div className="et">{title}</div>{hint&&<div className="ed">{hint}</div>}
+    {cta&&<button className="btn sm" onClick={onCta}><Icon name="plus" size={15}/>{cta}</button>}
+  </div>;
+}
+function Loader(){ return <div style={{padding:44,display:"grid",placeItems:"center"}}><div className="spin"></div></div>; }
+function Modal({title,onClose,children,footer,wide}){
+  return <div className="modal-bg" onClick={onClose}><div className="modal" style={wide?{maxWidth:580}:null} onClick={e=>e.stopPropagation()}>
+    <div className="mhead"><div className="mt">{title}</div><button className="xbtn" onClick={onClose}><Icon name="x" size={16}/></button></div>
+    <div className="mbody">{children}</div>
+    {footer&&<div className="mfoot">{footer}</div>}
+  </div></div>;
+}
+function ConfirmBtn({onConfirm,label="Remove",title="Delete",icon="trash",cls="ghost"}){
+  const [c,setC]=useState(false);
+  if(c) return <span style={{display:"inline-flex",gap:6}} onClick={e=>e.stopPropagation()}>
+    <button className="btn danger sm" onClick={onConfirm}>{title}</button>
+    <button className="btn ghost sm" onClick={()=>setC(false)}>No</button>
+  </span>;
+  return <button className={"btn "+cls+" icon sm"} title={label} onClick={e=>{e.stopPropagation();setC(true);}}><Icon name={icon} size={15}/></button>;
+}
+
+// ============ LOGIN ============
+function Login({onIn}){
+  const [u,setU]=useState(""); const [p,setP]=useState("");
+  const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
+  async function submit(){
+    setErr(""); setBusy(true);
+    try{ const r = await api("/api/auth/login",{method:"POST",body:{username:u,password:p}}); tokenStore.set(r.token); onIn(r.user); }
+    catch(e){ setErr(e.message); } finally{ setBusy(false); }
+  }
+  return (<div className="login"><div className="card loginard">
+    <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:24}}>
+      <div className="bd" style={{width:42,height:42,borderRadius:12,background:"linear-gradient(150deg,#8B6FE8,#6E56CF)",display:"grid",placeItems:"center",color:"#fff",fontWeight:700,fontSize:16,boxShadow:"0 6px 16px -6px rgba(110,86,207,.6)"}}>MW</div>
+      <div><div style={{fontWeight:800,fontSize:18}}>MyWhat_app Platform</div><div style={{fontSize:12.5,color:"var(--muted)"}}>Sign in to your workspace</div></div>
+    </div>
+    <div className="field"><label>Username</label>
+      <input value={u} onChange={e=>setU(e.target.value)} autoFocus onKeyDown={e=>e.key==="Enter"&&submit()} placeholder="your username"/></div>
+    <div className="field"><label>Password</label>
+      <input type="password" value={p} onChange={e=>setP(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submit()} placeholder="••••••••"/></div>
+    {err && <div className="errbar">{err}</div>}
+    <button className="btn" style={{width:"100%",marginTop:22}} disabled={busy} onClick={submit}>{busy?"Signing in…":"Sign in"}</button>
+  </div></div>);
+}
+
+// ============ DASHBOARD ============
+function Dashboard(){
+  const [s,setS]=useState(null);
+  useEffect(()=>{ (async()=>{
+    try{ setS(await api("/api/stats")); }
+    catch(e){
+      // fallback if /api/stats isn't deployed yet
+      try{ const [leads,numbers,camps]=await Promise.all([api("/api/leads"),api("/api/numbers"),api("/api/campaigns").catch(()=>[])]);
+        setS({leads:leads.length,numbers:numbers.length,campaigns:camps.length,repliesToday:0,perCampaign:[]}); }
+      catch(_){ setS({leads:0,numbers:0,campaigns:0,repliesToday:0,perCampaign:[]}); }
+    }
+  })(); },[]);
+  const Break=({rows,pick})=>(<div className="bk">{(rows||[]).length===0?
+    <div style={{fontSize:11.5,color:"var(--muted)"}}>No campaigns yet</div> :
+    rows.map(c=>(<div key={c.id} className="bkrow"><span className="bkn" title={c.name}>{c.name}</span><span className="bkv">{pick(c)}</span></div>))}</div>);
+  const gi=(bg,fg)=>({background:bg,color:fg});
+  return (<div className="content">
+    <div className="statgrid">
+      <div className="card stat hoverable">
+        <div className="si" style={gi("var(--skybg)","var(--sky)")}><Icon name="phone" size={18}/></div>
+        <div className="k">Active numbers</div><div className="v">{s?s.numbers:"–"}</div></div>
+      <div className="card stat hoverable">
+        <div className="si" style={gi("var(--brand-soft)","var(--brand)")}><Icon name="megaphone" size={18}/></div>
+        <div className="k">Total campaigns</div><div className="v">{s?s.campaigns:"–"}</div></div>
+      <div className="card stat hoverable">
+        <div className="si" style={gi("var(--mintbg)","var(--mint)")}><Icon name="calendar" size={18}/></div>
+        <div className="k">Bookings today</div><div className="v">{s?(s.bookingsToday??0):"–"}</div></div>
+      <div className="card stat split hoverable">
+        <div className="si" style={gi("var(--rosebg)","var(--rose)")}><Icon name="users" size={18}/></div>
+        <div className="k">Total leads</div><div className="v">{s?s.leads:"–"}</div>
+        {s&&<Break rows={s.perCampaign} pick={c=>c.leads}/>}</div>
+      <div className="card stat split hoverable">
+        <div className="si" style={gi("var(--peachbg)","var(--peach)")}><Icon name="inbox" size={18}/></div>
+        <div className="k">Replies today</div><div className="v">{s?s.repliesToday:"–"}</div>
+        {s&&<Break rows={s.perCampaign} pick={c=>c.repliesToday}/>}</div>
+    </div>
+    <div className="card pad" style={{marginTop:18}}>
+      <div className="sect"><Icon name="check" size={16}/>Getting started</div>
+      <div style={{fontSize:13,color:"var(--muted)",lineHeight:1.65}}>
+        Add a WhatsApp number → upload your leads → build an AI agent → broadcast an approved template,
+        then let the agent handle replies live in the Inbox. Replies today are counted per lead (India time).
+      </div>
+    </div>
+  </div>);
+}
+
+// ============ NUMBERS ============
+function Numbers(){
+  const [rows,setRows]=useState(null); const [show,setShow]=useState(false);
+  const load=useCallback(async()=>{ setRows(await api("/api/numbers")); },[]);
+  useEffect(()=>{ load().catch(()=>setRows([])); },[load]);
+  async function del(id){ try{ await api("/api/numbers/"+id,{method:"DELETE"}); toast("Number removed"); load(); }catch(e){ toast(e.message,"err"); } }
+  return (<div className="content">
+    <div className="phead"><div className="htitle">Your WhatsApp numbers</div><div className="hspace"></div>
+      <button className="btn sm" onClick={()=>setShow(true)}><Icon name="plus" size={15}/>Add number</button></div>
+    <div className="card" style={{overflow:"hidden"}}>
+      {!rows?<Loader/>: rows.length===0?<Empty icon="phone" title="No numbers yet" hint="Connect your first WhatsApp sender to start messaging." cta="Add number" onCta={()=>setShow(true)}/>:
+      <table><thead><tr><th>Label</th><th>WABA</th><th>Status</th><th></th></tr></thead>
+        <tbody>{rows.map(n=>(<tr key={n.id}>
+          <td className="tname">{n.label}<div className="tsub">{n.display_number||n.phone_number_id}</div></td>
+          <td><span className="mono">{n.waba_id}</span></td>
+          <td><span className="tag green"><span className="dot"></span>{n.status}</span></td>
+          <td style={{textAlign:"right"}}><ConfirmBtn onConfirm={()=>del(n.id)}/></td>
+        </tr>))}</tbody></table>}
+    </div>
+    {show && <NumberModal onClose={()=>setShow(false)} onSaved={()=>{ setShow(false); toast("Number added"); load(); }}/>}
+  </div>);
+}
+function NumberModal({onClose,onSaved}){
+  const [f,setF]=useState({label:"",phone_number_id:"",waba_id:"",access_token:"",display_number:""});
+  const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
+  const set=(k)=>(e)=>setF({...f,[k]:e.target.value});
+  async function save(){ setErr(""); setBusy(true);
+    try{ await api("/api/numbers",{method:"POST",body:f}); onSaved(); }catch(e){ setErr(e.message); setBusy(false); } }
+  return <Modal title="Add WhatsApp number" onClose={onClose}
+    footer={<><button className="btn" disabled={busy} onClick={save}>{busy?"Saving…":"Save number"}</button><button className="btn ghost" onClick={onClose}>Cancel</button></>}>
+    <div className="field"><label>Label</label><input value={f.label} onChange={set("label")} placeholder="Main Support Line"/></div>
+    <div className="field"><label>Phone Number ID</label><input value={f.phone_number_id} onChange={set("phone_number_id")} placeholder="from Meta API Setup"/></div>
+    <div className="field"><label>WhatsApp Business Account ID</label><input value={f.waba_id} onChange={set("waba_id")} placeholder="WABA ID"/></div>
+    <div className="field"><label>Permanent access token</label><input value={f.access_token} onChange={set("access_token")} placeholder="EAA…"/></div>
+    <div className="field"><label>Display number (optional)</label><input value={f.display_number} onChange={set("display_number")} placeholder="+1 555 000 1234"/></div>
+    {err && <div className="errbar">{err}</div>}
+  </Modal>;
+}
+
+// ============ LEADS ============
+const STATUSES=["new","contacted","interested","not_interested","booked","won","lost"];
+function statusColor(s){return s==="won"||s==="booked"?"green":s==="interested"?"brand":s==="contacted"?"info":s==="lost"||s==="not_interested"?"red":"grey";}
+function Leads(){
+  const [groups,setGroups]=useState([]); const [active,setActive]=useState(null);
+  const [rows,setRows]=useState(null); const [show,setShow]=useState(false);
+  const [bulk,setBulk]=useState(false); const [fields,setFields]=useState([]); const [fldShow,setFldShow]=useState(false);
+  const [editLead,setEditLead]=useState(null); const [sendLead,setSendLead]=useState(null);
+  const loadGroups=useCallback(async()=>{ setGroups(await api("/api/leads/groups")); },[]);
+  const loadFields=useCallback(async()=>{ setFields(await api("/api/leads/fields")); },[]);
+  const loadLeads=useCallback(async()=>{ const q=active?("?group_id="+active):""; setRows(await api("/api/leads"+q)); },[active]);
+  useEffect(()=>{ loadGroups().catch(()=>{}); loadFields().catch(()=>{}); },[loadGroups,loadFields]);
+  useEffect(()=>{ setRows(null); loadLeads().catch(()=>setRows([])); },[loadLeads]);
+  async function addGroup(){ const name=prompt("New group name:"); if(!name)return;
+    await api("/api/leads/groups",{method:"POST",body:{name}}); toast("Group created"); loadGroups(); }
+  async function delGroup(g){ if(!confirm("Delete group \""+g.name+"\"? The leads stay (they just become ungrouped).")) return;
+    try{ await api("/api/leads/groups/"+g.id,{method:"DELETE"}); toast("Group deleted"); if(active===g.id) setActive(null); loadGroups(); loadLeads(); }
+    catch(e){ toast(e.message,"err"); } }
+  async function del(id){ try{ await api("/api/leads/"+id,{method:"DELETE"}); loadLeads(); }catch(e){ toast(e.message,"err"); } }
+  return (<div className="content">
+    <div className="phead">
+      <span className={"pill "+(!active?"on":"")} onClick={()=>setActive(null)}>All leads</span>
+      {groups.map(g=>(<span key={g.id} className={"pill "+(active===g.id?"on":"")} onClick={()=>setActive(g.id)} style={{display:"inline-flex",alignItems:"center",gap:7}}>{g.name}
+        <span onClick={(e)=>{e.stopPropagation(); delGroup(g);}} title="Delete group" style={{display:"inline-flex",opacity:.65,cursor:"pointer"}}><Icon name="x" size={13}/></span></span>))}
+      <span className="pill" style={{borderStyle:"dashed"}} onClick={addGroup}>+ Group</span>
+      <div className="hspace"></div>
+      <button className="btn ghost sm" onClick={()=>setFldShow(true)}>Custom fields</button>
+      <button className="btn ghost sm" onClick={()=>setBulk(true)}><Icon name="upload" size={15}/>Upload CSV</button>
+      <button className="btn sm" onClick={()=>setShow(true)}><Icon name="plus" size={15}/>Add lead</button>
+    </div>
+    <div className="card" style={{overflow:"hidden"}}>
+      {!rows?<Loader/>: rows.length===0?<Empty icon="users" title="No leads here yet" hint="Add a lead or bulk-upload a CSV to get started." cta="Add lead" onCta={()=>setShow(true)}/>:
+      <table><thead><tr><th>Name</th><th>Number</th><th>Company</th><th>Status</th><th></th></tr></thead>
+        <tbody>{rows.map(l=>(<tr key={l.id}>
+          <td className="tname">{l.name||"—"}{l.city&&<div className="tsub">{l.city}</div>}</td>
+          <td><span className="mono">{l.wa_id}</span></td>
+          <td className="tsub">{l.company||"—"}</td>
+          <td><StatusPicker lead={l} onDone={loadLeads}/></td>
+          <td style={{textAlign:"right"}}><span style={{display:"inline-flex",gap:6,justifyContent:"flex-end"}}>
+            <button className="btn subtle icon sm" title="Send message" onClick={()=>setSendLead(l)}><Icon name="send" size={15}/></button>
+            <button className="btn ghost icon sm" title="Edit" onClick={()=>setEditLead(l)}><Icon name="edit" size={15}/></button>
+            <ConfirmBtn onConfirm={()=>del(l.id)}/></span></td>
+        </tr>))}</tbody></table>}
+    </div>
+    {rows&&rows.length>0&&<div style={{fontSize:12,color:"var(--muted)",marginTop:10}}>{rows.length} leads{active?" in this group":""}</div>}
+    {show && <LeadModal groups={groups} fields={fields} group={active} onClose={()=>setShow(false)} onSaved={()=>{ setShow(false); toast("Lead added"); loadLeads(); }}/>}
+    {editLead && <LeadModal groups={groups} fields={fields} lead={editLead} onClose={()=>setEditLead(null)} onSaved={()=>{ setEditLead(null); toast("Lead updated"); loadLeads(); }}/>}
+    {sendLead && <SendTemplateModal lead={sendLead} onClose={()=>setSendLead(null)} onSent={()=>{ setSendLead(null); loadLeads(); }}/>}
+    {bulk && <BulkModal groups={groups} group={active} onClose={()=>setBulk(false)} onDone={()=>{ setBulk(false); loadLeads(); }}/>}
+    {fldShow && <FieldsModal fields={fields} groups={groups} onClose={()=>setFldShow(false)} onChanged={loadFields}/>}
+  </div>);
+}
+function StatusPicker({lead,onDone}){
+  const [open,setOpen]=useState(false);
+  async function set(s){ setOpen(false); if(s!==lead.status){ await api("/api/leads/"+lead.id,{method:"PUT",body:{status:s}}); onDone(); } }
+  return <span style={{position:"relative",display:"inline-block"}}>
+    <span className={"tag "+statusColor(lead.status)} style={{cursor:"pointer"}} onClick={()=>setOpen(!open)}><span className="dot"></span>{lead.status}</span>
+    {open && <div className="pop">{STATUSES.map(s=>(<div key={s} className="popitem" onClick={()=>set(s)}>{s.replace("_"," ")}</div>))}</div>}
+  </span>;
+}
+function LeadModal({groups,fields,group,lead,onClose,onSaved}){
+  const isEdit=!!(lead&&lead.id);
+  const [f,setF]=useState({
+    name:lead?.name||"", wa_id:lead?.wa_id||"", company:lead?.company||"", city:lead?.city||"",
+    group_id:(lead?lead.group_id:group)||"", status:lead?.status||"new", custom:lead?.custom||{}});
+  const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
+  const set=(k)=>(e)=>setF({...f,[k]:e.target.value});
+  const setC=(k)=>(e)=>setF({...f,custom:{...f.custom,[k]:e.target.value}});
+  async function save(){ setErr(""); setBusy(true);
+    try{
+      const body={...f,group_id:f.group_id||null};
+      if(isEdit) await api("/api/leads/"+lead.id,{method:"PUT",body});
+      else await api("/api/leads",{method:"POST",body});
+      onSaved();
+    }catch(e){ setErr(e.message); setBusy(false); } }
+  return <Modal title={isEdit?"Edit lead":"Add lead"} onClose={onClose}
+    footer={<><button className="btn" disabled={busy} onClick={save}>{busy?"Saving…":(isEdit?"Save changes":"Save lead")}</button><button className="btn ghost" onClick={onClose}>Cancel</button></>}>
+    <div className="field"><label>Name</label><input value={f.name} onChange={set("name")} placeholder="Jane Doe"/></div>
+    <div className="field"><label>WhatsApp number (country code, no +)</label><input value={f.wa_id} onChange={set("wa_id")} placeholder="15550001234"/></div>
+    <div style={{display:"flex",gap:12}}>
+      <div style={{flex:1}} className="field"><label>Company</label><input value={f.company} onChange={set("company")} placeholder="Acme Inc."/></div>
+      <div style={{flex:1}} className="field"><label>City</label><input value={f.city} onChange={set("city")} placeholder="Your City"/></div>
+    </div>
+    <div style={{display:"flex",gap:12}}>
+      <div style={{flex:1}} className="field"><label>Group</label>
+        <select value={f.group_id} onChange={set("group_id")}><option value="">No group</option>{groups.map(g=>(<option key={g.id} value={g.id}>{g.name}</option>))}</select></div>
+      <div style={{flex:1}} className="field"><label>Status</label>
+        <select value={f.status} onChange={set("status")}>{STATUSES.map(s=>(<option key={s} value={s}>{s.replace("_"," ")}</option>))}</select></div>
+    </div>
+    {fields.map(fl=>(<div key={fl.id} className="field"><label>{fl.label}</label><input value={f.custom[fl.field_key]||""} onChange={setC(fl.field_key)}/></div>))}
+    <div className="hint">Need a new custom field? Close this and use “Custom fields”.</div>
+    {err && <div className="errbar">{err}</div>}
+  </Modal>;
+}
+function SendTemplateModal({lead,onClose,onSent}){
+  const [numbers,setNumbers]=useState([]); const [templates,setTemplates]=useState([]); const [agents,setAgents]=useState([]);
+  const [f,setF]=useState({number_id:"",template_id:"",agent_id:""});
+  const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
+  useEffect(()=>{ api("/api/numbers").then(setNumbers).catch(()=>{}); api("/api/templates").then(setTemplates).catch(()=>{}); api("/api/agents").then(setAgents).catch(()=>{}); },[]);
+  const approved=templates.filter(t=>t.status==="approved");
+  const selTpl=templates.find(t=>t.id===f.template_id); const vs=selTpl?tplVars(selTpl):[];
+  const set=(k)=>(e)=>setF({...f,[k]:e.target.value});
+  async function send(){ if(!f.number_id||!f.template_id){ setErr("Choose a number and a template."); return; } setErr(""); setBusy(true);
+    try{ await api("/api/leads/"+lead.id+"/send-template",{method:"POST",body:{number_id:f.number_id,template_id:f.template_id,agent_id:f.agent_id||null}});
+      toast("Template sent to "+(lead.name||lead.wa_id)); onSent(); }
+    catch(e){ setErr(e.message); setBusy(false); } }
+  return <Modal title={"Send message to "+(lead.name||lead.wa_id)} onClose={onClose}
+    footer={<><button className="btn" disabled={busy} onClick={send}>{busy?"Sending…":"Send message"}</button><button className="btn ghost" onClick={onClose}>Cancel</button></>}>
+    <div className="hint" style={{marginTop:0}}>Sends an approved template to <b>{lead.name||lead.wa_id}</b> ({lead.wa_id}).</div>
+    <div className="field"><label>Send from number</label>
+      <select value={f.number_id} onChange={set("number_id")}><option value="">Choose number…</option>{numbers.map(n=>(<option key={n.id} value={n.id}>{n.label}</option>))}</select></div>
+    <div className="field"><label>Template</label>
+      <select value={f.template_id} onChange={set("template_id")}><option value="">Choose approved template…</option>{approved.map(t=>(<option key={t.id} value={t.id}>{t.name}</option>))}</select>
+      {approved.length===0 && <div className="hint">No approved templates yet. Sync them in Templates first.</div>}
+      {vs.length>0 && <div className="hint">Fills automatically: {vs.map((v,i)=><span key={i} className="chip" style={{marginRight:4}}><b>{v}</b></span>)}</div>}</div>
+    <div className="field"><label>Assign agent for replies (optional)</label>
+      <select value={f.agent_id} onChange={set("agent_id")}><option value="">No agent (manual replies)</option>{agents.map(a=>(<option key={a.id} value={a.id}>{a.name}</option>))}</select></div>
+    {err && <div className="errbar">{err}</div>}
+  </Modal>;
+}
+function BulkModal({groups,group,onClose,onDone}){
+  const [grp,setGrp]=useState(group||""); const [rows,setRows]=useState([]); const [err,setErr]=useState("");
+  const [busy,setBusy]=useState(false); const [name,setName]=useState("");
+  function onFile(e){
+    const file=e.target.files[0]; if(!file)return; setName(file.name);
+    const reader=new FileReader();
+    reader.onload=()=>{ try{
+      const text=reader.result; const lines=text.split(/\r?\n/).filter(Boolean);
+      const head=lines[0].split(",").map(h=>h.trim().toLowerCase());
+      const idx=(n)=>head.findIndex(h=>h===n);
+      const ni=idx("name"), wi=head.findIndex(h=>h.includes("wa")||h.includes("phone")||h.includes("number")||h.includes("mobile")), ci=idx("company"), cyi=idx("city");
+      const out=[];
+      for(let i=1;i<lines.length;i++){ const c=lines[i].split(","); const wa=(c[wi]||"").replace(/\D/g,"");
+        if(wa.length>=10) out.push({name:(c[ni]||"").trim(),wa_id:wa,company:(c[ci]||"").trim(),city:(c[cyi]||"").trim()}); }
+      setRows(out); setErr(out.length?"":"No valid numbers found in file");
+    }catch(ex){ setErr("Could not read file: "+ex.message); } };
+    reader.readAsText(file);
+  }
+  async function upload(){ setErr(""); setBusy(true);
+    try{ const r=await api("/api/leads/bulk",{method:"POST",body:{group_id:grp||null,rows}}); toast("Added "+r.inserted+" leads ("+r.valid+" valid of "+r.received+")"); onDone(); }
+    catch(e){ setErr(e.message); setBusy(false); } }
+  return <Modal title="Upload leads (CSV)" onClose={onClose}
+    footer={<><button className="btn" disabled={busy||!rows.length} onClick={upload}>{busy?"Uploading…":"Upload "+(rows.length||"")+" leads"}</button><button className="btn ghost" onClick={onClose}>Cancel</button></>}>
+    <div className="hint" style={{marginTop:0,marginBottom:4}}>CSV with a header row. Detected columns: name, number/phone/wa, company, city.</div>
+    <div className="field"><label>Group</label>
+      <select value={grp} onChange={e=>setGrp(e.target.value)}><option value="">No group</option>{groups.map(g=>(<option key={g.id} value={g.id}>{g.name}</option>))}</select></div>
+    <div className="field"><label>CSV file</label><input type="file" accept=".csv,text/csv" onChange={onFile}/></div>
+    {rows.length>0 && <div style={{fontSize:12.5,color:"var(--ok)",marginTop:10,fontWeight:600}}>✓ {rows.length} valid leads ready from {name}</div>}
+    {err && <div className="errbar">{err}</div>}
+  </Modal>;
+}
+function FieldsModal({fields,groups,onClose,onChanged}){
+  const [f,setF]=useState({label:"",field_type:"text",group_id:""}); const [busy,setBusy]=useState(false);
+  async function add(){ if(!f.label)return; setBusy(true);
+    const field_key=f.label.toLowerCase().replace(/\s+/g,"_");
+    await api("/api/leads/fields",{method:"POST",body:{...f,field_key,group_id:f.group_id||null}});
+    setF({label:"",field_type:"text",group_id:""}); setBusy(false); toast("Field added"); onChanged();
+  }
+  return <Modal title="Custom lead fields" onClose={onClose}
+    footer={<><button className="btn" disabled={busy} onClick={add}>Add field</button><button className="btn ghost" onClick={onClose}>Done</button></>}>
+    {fields.length>0 && <div style={{marginBottom:14,display:"flex",flexWrap:"wrap",gap:6}}>{fields.map(fl=>(<span key={fl.id} className="tag brand">{fl.label}</span>))}</div>}
+    <div className="field"><label>New field name</label><input value={f.label} onChange={e=>setF({...f,label:e.target.value})} placeholder="GST Number"/></div>
+    <div className="field"><label>Type</label>
+      <select value={f.field_type} onChange={e=>setF({...f,field_type:e.target.value})}><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option></select></div>
+  </Modal>;
+}
+
+// ============ TEMPLATES ============
+function tplVars(t){
+  const out=[]; for(const c of (t.body_json?.components||[])){
+    const m=String(c.text||"").match(/\{\{\s*([^}]+?)\s*\}\}/g)||[];
+    m.forEach(x=>out.push(x.replace(/[{}]/g,"").trim())); } return out;
+}
+function Templates(){
+  const [rows,setRows]=useState(null); const [numbers,setNumbers]=useState([]); const [syncing,setSyncing]=useState(false);
+  const load=useCallback(async()=>{ setRows(await api("/api/templates")); },[]);
+  useEffect(()=>{ load().catch(()=>setRows([])); api("/api/numbers").then(setNumbers).catch(()=>{}); },[load]);
+  async function sync(){ setSyncing(true);
+    try{ const wabas=[...new Set(numbers.map(n=>n.waba_id).filter(Boolean))];
+      if(wabas.length===0){ toast("Add a WhatsApp number first.","warn"); setSyncing(false); return; }
+      let total=0, errs=[];
+      for(const w of wabas){ try{ const r=await api("/api/templates/sync",{method:"POST",body:{waba_id:w}}); total+=(r.updated||0); }catch(e){ errs.push(e.message); } }
+      await load(); toast(errs.length?("Sync issue: "+errs[0]):("Synced "+total+" templates from Meta"),errs.length?"warn":"ok");
+    }catch(e){ toast("Sync failed: "+e.message,"err"); } setSyncing(false);
+  }
+  return (<div className="content">
+    <div className="phead"><div className="htitle">Message templates</div><div className="hspace"></div>
+      <button className="btn ghost sm" disabled={syncing} onClick={sync}>{syncing?"Syncing…":"Sync from Meta"}</button></div>
+    <div className="card" style={{overflow:"hidden"}}>
+      {!rows?<Loader/>: rows.length===0?<Empty icon="template" title="No templates yet" hint="Create templates in Meta, then Sync to pull them in." cta="Sync from Meta" onCta={sync}/>:
+      <table><thead><tr><th>Name</th><th>Variables</th><th>Language</th><th>Category</th><th>Status</th></tr></thead>
+        <tbody>{rows.map(t=>{ const vs=tplVars(t); return (<tr key={t.id}>
+          <td className="tname">{t.name}</td>
+          <td>{vs.length?<span style={{display:"flex",flexWrap:"wrap",gap:4}}>{vs.map((v,i)=><span key={i} className="chip"><b>{v}</b></span>)}</span>:<span className="tsub">none</span>}</td>
+          <td className="tsub">{t.language}</td>
+          <td className="tsub">{t.category}</td>
+          <td><span className={"tag "+(t.status==="approved"?"green":t.status==="rejected"?"red":"amber")}><span className="dot"></span>{t.status}</span></td>
+        </tr>);})}</tbody></table>}
+    </div>
+  </div>);
+}
+
+// ============ BROADCAST ============
+function Broadcast(){
+  const [camps,setCamps]=useState(null);
+  const [numbers,setNumbers]=useState([]); const [templates,setTemplates]=useState([]);
+  const [groups,setGroups]=useState([]); const [agents,setAgents]=useState([]); const [show,setShow]=useState(false);
+  const load=useCallback(async()=>{ setCamps(await api("/api/campaigns")); },[]);
+  useEffect(()=>{ load().catch(()=>setCamps([]));
+    api("/api/numbers").then(setNumbers).catch(()=>{}); api("/api/templates").then(setTemplates).catch(()=>{});
+    api("/api/leads/groups").then(setGroups).catch(()=>{}); api("/api/agents").then(setAgents).catch(()=>{});
+  },[load]);
+  const nameOf=(arr,id,key="name")=>{ const x=arr.find(a=>a.id===id); return x?x[key]||x.label:null; };
+  const maps={
+    number:id=>nameOf(numbers,id,"label"), template:id=>nameOf(templates,id), group:id=>nameOf(groups,id), agent:id=>nameOf(agents,id),
+  };
+  async function del(id){ try{ await api("/api/campaigns/"+id,{method:"DELETE"}); toast("Campaign deleted"); load(); }catch(e){ toast(e.message,"err"); } }
+  return (<div className="content">
+    <div className="phead"><div className="htitle">Campaigns</div><div className="hspace"></div>
+      <button className="btn sm" onClick={()=>setShow(true)}><Icon name="plus" size={15}/>New campaign</button></div>
+    {!camps?<Loader/>: camps.length===0?<div className="card"><Empty icon="megaphone" title="No campaigns yet" hint="Create a campaign to broadcast a template to a lead group." cta="New campaign" onCta={()=>setShow(true)}/></div>:
+    <div className="cardgrid">{camps.map(c=><CampaignCard key={c.id} c={c} maps={maps} onChange={load} onDel={del}/>)}</div>}
+    {show && <CampaignModal numbers={numbers} templates={templates} groups={groups} agents={agents} onClose={()=>setShow(false)} onSaved={()=>{ setShow(false); toast("Campaign created"); load(); }}/>}
+  </div>);
+}
+function CampaignCard({c,maps,onChange,onDel}){
+  const [stats,setStats]=useState(null); const [busy,setBusy]=useState(false);
+  const loadStats=useCallback(async()=>{ try{ setStats(await api("/api/campaigns/"+c.id+"/stats")); }catch(e){} },[c.id]);
+  useEffect(()=>{ loadStats();
+    // keep syncing replies live: while running, and for 72h after the campaign started
+    const within72h=c.created_at && (Date.now()-new Date(c.created_at).getTime() < 72*3600*1000);
+    const t=(c.status==="running"||within72h)?setInterval(loadStats, c.status==="running"?4000:9000):null;
+    return ()=>t&&clearInterval(t);
+  },[loadStats,c.status,c.created_at]);
+  async function start(){ setBusy(true); try{ await api("/api/campaigns/"+c.id+"/start",{method:"POST"}); toast("Broadcast started"); await onChange(); }catch(e){ toast(e.message,"err"); } setBusy(false); }
+  const sc=c.status==="completed"?"green":c.status==="running"?"amber":c.status==="failed"?"red":"grey";
+  const sentTotal=stats?(stats.sent+stats.delivered+stats.read+stats.replied):0;
+  const pct=stats&&stats.total?Math.round((sentTotal/stats.total)*100):0;
+  return (<div className="card pad hoverable" style={{minWidth:0}}>
+    <div style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
+      <div style={{fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1}} title={c.name}>{c.name}</div>
+      <span className={"tag "+sc}><span className="dot"></span>{c.status}</span>
+      {onDel && <ConfirmBtn onConfirm={()=>onDel(c.id)} title="Delete"/>}
+    </div>
+    <div className="cmeta">
+      {maps.template(c.template_id)&&<span className="chip"><span className="cl">Template</span><b>{maps.template(c.template_id)}</b></span>}
+      <span className="chip"><span className="cl">Agent</span><b>{maps.agent(c.agent_id)||"Manual"}</b></span>
+      <span className="chip"><span className="cl">Audience</span><b>{maps.group(c.group_id)||"All leads"}</b></span>
+      {c.var_mapping&&c.var_mapping._delay_ms>=1000 && <span className="chip"><span className="cl">Pace</span><b>1 / {fmtDur(c.var_mapping._delay_ms)}</b></span>}
+    </div>
+    {stats && <>
+      <div className="cstats">
+        <div><div className="bn">{stats.total}</div><div className="bl">Total</div></div>
+        <div><div className="bn">{sentTotal}</div><div className="bl">Sent</div></div>
+        <div><div className="bn">{stats.delivered+stats.read}</div><div className="bl">Delivered</div></div>
+        <div><div className="bn">{stats.replied}</div><div className="bl">Replied</div></div>
+        <div><div className="bn" style={{color:stats.failed?"var(--err)":"inherit"}}>{stats.failed}</div><div className="bl">Failed</div></div>
+      </div>
+      {stats.total>0&&<div className="prog"><span style={{width:pct+"%"}}></span></div>}
+      {stats.failed>0 && stats.failReasons && stats.failReasons.length>0 && <div className="failreasons">
+        {stats.failReasons.map((f,i)=>(<div key={i} className="frr"><span className="frc">{f.count}</span><span className="frt">{f.reason}</span></div>))}
+      </div>}
+    </>}
+    {(c.status==="draft"||c.status==="paused") &&
+      <button className="btn sm" style={{marginTop:14,width:"100%"}} disabled={busy} onClick={start}>{busy?"Starting…":"Start broadcast"}</button>}
+  </div>);
+}
+const UNIT_MS={s:1000,m:60000,h:3600000}; const UNIT_NAME={s:"seconds",m:"minutes",h:"hours"};
+const DELAY_PRESETS=[{label:"0.35s",v:0.35,u:"s"},{label:"5s",v:5,u:"s"},{label:"30s",v:30,u:"s"},{label:"1 min",v:1,u:"m"},{label:"10 min",v:10,u:"m"},{label:"1 hr",v:1,u:"h"},{label:"6 hr",v:6,u:"h"}];
+function fmtDur(ms){
+  if(ms<=0) return "instant";
+  let s=Math.round(ms/1000); const d=Math.floor(s/86400); s-=d*86400; const h=Math.floor(s/3600); s-=h*3600; const m=Math.floor(s/60); s-=m*60;
+  const p=[]; if(d)p.push(d+"d"); if(h)p.push(h+"h"); if(m)p.push(m+"m"); if(s&&!d&&!h)p.push(s+"s"); return p.length?p.join(" "):"0s";
+}
+function CampaignModal({numbers,templates,groups,agents,onClose,onSaved}){
+  const [f,setF]=useState({name:"",number_id:"",template_id:"",group_id:"",agent_id:""});
+  const [delay,setDelay]=useState({val:5,unit:"s"}); const [leadCount,setLeadCount]=useState(null);
+  const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
+  const set=(k)=>(e)=>setF({...f,[k]:e.target.value});
+  const approved=templates.filter(t=>t.status==="approved");
+  const selTpl=templates.find(t=>t.id===f.template_id); const vs=selTpl?tplVars(selTpl):[];
+  const delayMs=Math.round(Number(delay.val||0)*UNIT_MS[delay.unit]);
+  useEffect(()=>{ const q=f.group_id?("?group_id="+f.group_id):""; api("/api/leads"+q).then(a=>setLeadCount(a.length)).catch(()=>setLeadCount(null)); },[f.group_id]);
+  async function save(){ setErr(""); setBusy(true);
+    try{ await api("/api/campaigns",{method:"POST",body:{...f,group_id:f.group_id||null,agent_id:f.agent_id||null,send_delay_ms:delayMs}}); onSaved(); }
+    catch(e){ setErr(e.message); setBusy(false); } }
+  return <Modal title="New campaign" onClose={onClose}
+    footer={<><button className="btn" disabled={busy} onClick={save}>{busy?"Creating…":"Create campaign"}</button><button className="btn ghost" onClick={onClose}>Cancel</button></>}>
+    <div className="field"><label>Campaign name</label><input value={f.name} onChange={set("name")} placeholder="Spring Promo Blast"/></div>
+    <div className="field"><label>Send from number</label>
+      <select value={f.number_id} onChange={set("number_id")}><option value="">Choose number…</option>{numbers.map(n=>(<option key={n.id} value={n.id}>{n.label}</option>))}</select></div>
+    <div className="field"><label>Template</label>
+      <select value={f.template_id} onChange={set("template_id")}><option value="">Choose approved template…</option>{approved.map(t=>(<option key={t.id} value={t.id}>{t.name}</option>))}</select>
+      {approved.length===0 && <div className="hint">No approved templates yet. Sync them in Templates first.</div>}
+      {vs.length>0 && <div className="hint">Fills automatically per lead: {vs.map((v,i)=><span key={i} className="chip" style={{marginRight:4}}><b>{v}</b></span>)}</div>}</div>
+    <div className="field"><label>Lead group</label>
+      <select value={f.group_id} onChange={set("group_id")}><option value="">All leads</option>{groups.map(g=>(<option key={g.id} value={g.id}>{g.name}</option>))}</select></div>
+    <div className="field"><label>Assign agent (handles replies)</label>
+      <select value={f.agent_id} onChange={set("agent_id")}><option value="">No agent (manual replies)</option>{agents.map(a=>(<option key={a.id} value={a.id}>{a.name}</option>))}</select></div>
+    <div className="field"><label>Delay between messages</label>
+      <div style={{display:"flex",gap:8}}>
+        <input type="number" min="0" step="any" value={delay.val} onChange={e=>setDelay({...delay,val:e.target.value})} style={{flex:1}}/>
+        <select value={delay.unit} onChange={e=>setDelay({...delay,unit:e.target.value})} style={{width:120}}>
+          <option value="s">seconds</option><option value="m">minutes</option><option value="h">hours</option></select>
+      </div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:8}}>
+        {DELAY_PRESETS.map((p,i)=>(<span key={i} className={"pill "+((Number(delay.val)===p.v&&delay.unit===p.u)?"on":"")} style={{padding:"5px 11px",fontSize:11.5}} onClick={()=>setDelay({val:p.v,unit:p.u})}>{p.label}</span>))}
+      </div>
+      <div className="hint">One message every <b>{delay.val||0} {UNIT_NAME[delay.unit]}</b>.{leadCount!=null && leadCount>1 && <> Estimated total: <b>{fmtDur((leadCount-1)*delayMs)}</b> for {leadCount} leads.</>}</div>
+    </div>
+    {err && <div className="errbar">{err}</div>}
+  </Modal>;
+}
+
+// ============ AGENTS ============
+function Agents(){
+  const [rows,setRows]=useState(null); const [editing,setEditing]=useState(null);
+  const load=useCallback(async()=>{ setRows(await api("/api/agents")); },[]);
+  useEffect(()=>{ load().catch(()=>setRows([])); },[load]);
+  async function del(id){ try{ await api("/api/agents/"+id,{method:"DELETE"}); toast("Agent deleted"); load(); }catch(e){ toast(e.message,"err"); } }
+  if(editing!==null) return <AgentBuilder agent={editing} onBack={()=>{ setEditing(null); load(); }}/>;
+  return (<div className="content">
+    <div className="phead"><div className="htitle">AI agents</div><div className="hspace"></div>
+      <button className="btn sm" onClick={()=>setEditing({})}><Icon name="plus" size={15}/>New agent</button></div>
+    {!rows?<Loader/>: rows.length===0?<div className="card"><Empty icon="robot" title="No agents yet" hint="Create an AI agent to auto-handle WhatsApp replies." cta="New agent" onCta={()=>setEditing({})}/></div>:
+    <div className="cardgrid">{rows.map(a=>(<div key={a.id} className="card pad hoverable" style={{cursor:"pointer"}} onClick={()=>setEditing(a)}>
+      <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:8}}>
+        <div className="av">{ini(a.name)}</div>
+        <div style={{flex:1,minWidth:0}}><div style={{fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.name}</div>
+          <div style={{fontSize:11.5,color:"var(--muted)"}}>{a.model}</div></div>
+        <span className={"tag "+(a.status==="active"?"green":"grey")}><span className="dot"></span>{a.status}</span>
+        <ConfirmBtn onConfirm={()=>del(a.id)} title="Delete"/>
+      </div>
+      <div style={{fontSize:12.5,color:"var(--muted)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.purpose||"No purpose set"}</div>
+    </div>))}</div>}
+  </div>);
+}
+function AgentBuilder({agent,onBack}){
+  const isNew=!agent.id;
+  const [f,setF]=useState({name:agent.name||"",model:agent.model||"claude-sonnet",purpose:agent.purpose||"",
+    prompt:agent.prompt||"You are a helpful assistant for {{lead_company}}. Greet {{lead_name}} by name. Keep replies short and friendly.",
+    tool_calendar:agent.tool_calendar||false,tool_crm_update:agent.tool_crm_update!==false,handoff_on_oos:agent.handoff_on_oos!==false,
+    handoff_member_id:agent.handoff_member_id||"",status:agent.status||"active"});
+  const [err,setErr]=useState(""); const [busy,setBusy]=useState(false); const [savedId,setSavedId]=useState(agent.id||null);
+  const [team,setTeam]=useState([]);
+  const set=(k,v)=>setF({...f,[k]:v});
+  useEffect(()=>{ api("/api/team").then(setTeam).catch(()=>setTeam([])); },[]);
+  async function save(){ setErr(""); setBusy(true);
+    try{
+      const body={...f,handoff_member_id:f.handoff_member_id||null};
+      if(savedId){ await api("/api/agents/"+savedId,{method:"PUT",body}); }
+      else{ const r=await api("/api/agents",{method:"POST",body}); setSavedId(r.id); }
+      toast("Agent saved"); setBusy(false);
+    }catch(e){ setErr(e.message); setBusy(false); } }
+  return (<div className="content">
+    <div className="phead"><button className="btn ghost sm" onClick={onBack}><Icon name="back" size={15}/>Back</button>
+      <div className="htitle">{isNew?"New agent":f.name}</div></div>
+    <div className="agentgrid">
+      <div style={{display:"flex",flexDirection:"column",gap:18}}>
+        <div className="card pad">
+          <div className="sect"><Icon name="robot" size={16}/>Configuration</div>
+          <div className="field"><label>Agent name</label><input value={f.name} onChange={e=>set("name",e.target.value)} placeholder="Lead Qualifier"/></div>
+          <div className="field"><label>Model</label>
+            <select value={f.model} onChange={e=>set("model",e.target.value)}>
+              <option value="claude-sonnet">Claude Sonnet (balanced)</option>
+              <option value="claude-haiku">Claude Haiku (fast, cheap)</option>
+              <option value="claude-opus">Claude Opus (most capable)</option></select></div>
+          <div className="field"><label>Purpose (short scope line)</label><input value={f.purpose} onChange={e=>set("purpose",e.target.value)} placeholder="Qualify tender leads and book demos"/></div>
+          <div className="field"><label>Instructions / prompt</label>
+            <textarea rows="7" value={f.prompt} onChange={e=>set("prompt",e.target.value)}></textarea>
+            <div className="hint">Variables: {"{{lead_name}}"}, {"{{lead_company}}"}, {"{{lead_city}}"}, or any custom field. To send a file, reference its label in the prompt.</div></div>
+          <div style={{marginTop:14}}>
+            <Toggle on={f.tool_calendar} set={v=>set("tool_calendar",v)} t="Calendar booking" d="Check availability and book meetings"/>
+            <Toggle on={f.tool_crm_update} set={v=>set("tool_crm_update",v)} t="Update lead status" d="Move lead through the pipeline"/>
+            <Toggle on={f.handoff_on_oos} set={v=>set("handoff_on_oos",v)} t="Hand off to a human" d="Alert a team member on WhatsApp when out of scope"/>
+            {f.handoff_on_oos && <div className="field" style={{marginTop:12}}>
+              <label>Assign handover to team member</label>
+              <select value={f.handoff_member_id} onChange={e=>set("handoff_member_id",e.target.value)}>
+                <option value="">None — flag in inbox only</option>
+                {team.map(m=>(<option key={m.id} value={m.id}>{m.name} ({m.wa_id})</option>))}</select>
+              <div className="hint">On handover the agent WhatsApps this member with the lead name + reason (needs the approved <b>handover_alert</b> template). Add members in the Team section.</div>
+            </div>}
+          </div>
+          {err && <div className="errbar">{err}</div>}
+          <div style={{display:"flex",gap:10,marginTop:18}}>
+            <button className="btn" disabled={busy} onClick={save}>{busy?"Saving…":(savedId?"Save changes":"Create agent")}</button>
+            {savedId && <KnowledgeBtn agentId={savedId}/>}
+          </div>
+        </div>
+        {savedId ? <AgentFiles agentId={savedId}/> :
+          <div className="card pad"><div className="sect"><Icon name="file" size={16}/>Files the agent can send</div>
+            <div style={{fontSize:12.5,color:"var(--muted)"}}>Save the agent first, then upload PDFs, images or videos it can send to leads on request.</div></div>}
+      </div>
+      <div className="card pad" style={{position:"sticky",top:88}}>
+        <div className="sect"><Icon name="inbox" size={16}/>Test sandbox</div>
+        {savedId ? <AgentTester agentId={savedId}/> :
+          <div style={{fontSize:12.5,color:"var(--muted)"}}>Save the agent first, then test it here safely — nothing is sent to WhatsApp.</div>}
+      </div>
+    </div>
+  </div>);
+}
+function Toggle({on,set,t,d}){
+  return <div className="toggle" onClick={()=>set(!on)}>
+    <div style={{flex:1}}><div className="tt">{t}</div><div className="td">{d}</div></div>
+    <div className={"sw "+(on?"on":"")}></div>
+  </div>;
+}
+function AgentFiles({agentId}){
+  const [rows,setRows]=useState(null); const [label,setLabel]=useState(""); const [file,setFile]=useState(null); const [busy,setBusy]=useState(false);
+  const fileRef=useRef();
+  const load=useCallback(async()=>{ setRows(await api("/api/files?agent_id="+agentId)); },[agentId]);
+  useEffect(()=>{ load().catch(()=>setRows([])); },[load]);
+  async function up(){ if(!file||!label.trim()){ toast("Add a label and pick a file","warn"); return; } setBusy(true);
+    try{ const fd=new FormData(); fd.append("file",file); fd.append("agent_id",agentId); fd.append("label",label.trim());
+      await uploadFile("/api/files",fd); setLabel(""); setFile(null); if(fileRef.current)fileRef.current.value=""; toast("File uploaded"); load();
+    }catch(e){ toast(e.message,"err"); } setBusy(false); }
+  async function del(id){ try{ await api("/api/files/"+id,{method:"DELETE"}); load(); }catch(e){ toast(e.message,"err"); } }
+  const kindIcon=k=>k==="image"?"file":k==="video"?"file":"file";
+  return <div className="card pad">
+    <div className="sect"><Icon name="file" size={16}/>Files the agent can send</div>
+    <div className="hint" style={{marginTop:0,marginBottom:12}}>Upload a file and give it a short label. Reference the label in your prompt (e.g. “send the <b>brochure</b>”) and the agent sends it when appropriate.</div>
+    {rows&&rows.length>0&&<div style={{marginBottom:12}}>{rows.map(fl=>(<div key={fl.id} className="frow">
+      <div className="fi"><Icon name={kindIcon(fl.kind)} size={16}/></div>
+      <div style={{flex:1,minWidth:0}}><div style={{fontWeight:600,fontSize:13}}>{fl.label}</div>
+        <div className="tsub" style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{fl.kind} · {fl.orig_name||""}</div></div>
+      <ConfirmBtn onConfirm={()=>del(fl.id)}/>
+    </div>))}</div>}
+    <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-end"}}>
+      <div style={{flex:"1 1 140px"}}><label>Label</label><input value={label} onChange={e=>setLabel(e.target.value)} placeholder="brochure"/></div>
+      <div style={{flex:"1 1 180px"}}><label>File (pdf / image / video)</label><input ref={fileRef} type="file" onChange={e=>setFile(e.target.files[0])}/></div>
+      <button className="btn sm" disabled={busy} onClick={up}><Icon name="upload" size={15}/>{busy?"Uploading…":"Upload"}</button>
+    </div>
+  </div>;
+}
+function AgentTester({agentId}){
+  const [msgs,setMsgs]=useState([]); const [text,setText]=useState(""); const [busy,setBusy]=useState(false);
+  const [lead,setLead]=useState({name:"Test Lead",company:"Acme Inc.",city:"Your City"});
+  async function send(){ if(!text.trim())return; const myMsg={role:"lead",text}; const hist=[...msgs,myMsg];
+    setMsgs(hist); setText(""); setBusy(true);
+    try{ const r=await api("/api/agents/"+agentId+"/test",{method:"POST",body:{test_lead:lead,history:msgs,message:text}});
+      setMsgs([...hist,{role:"agent",text:r.reply,action:r.action}]);
+    }catch(e){ setMsgs([...hist,{role:"agent",text:"⚠️ "+e.message}]); } setBusy(false);
+  }
+  return <div>
+    <div style={{display:"flex",gap:8,marginBottom:10}}>
+      <input value={lead.name} onChange={e=>setLead({...lead,name:e.target.value})} placeholder="Test lead name"/>
+      <input value={lead.company} onChange={e=>setLead({...lead,company:e.target.value})} placeholder="Company"/>
+    </div>
+    <div className="chatbox">
+      {msgs.length===0 && <div style={{fontSize:12,color:"var(--muted)",textAlign:"center",padding:20,margin:"auto"}}>Type a message as the lead to test the agent.</div>}
+      {msgs.map((m,i)=>(<div key={i} className={"bubble "+(m.role==="lead"?"lead":"agent")}>{m.text}{m.action && <div className="act">↳ {m.action}</div>}</div>))}
+      {busy && <div className="bubble agent"><div className="spin" style={{width:16,height:16,borderWidth:2}}></div></div>}
+    </div>
+    <div style={{display:"flex",gap:8,marginTop:10}}>
+      <input value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} placeholder="Message as the lead…"/>
+      <button className="btn sm" disabled={busy} onClick={send}><Icon name="send" size={15}/></button>
+    </div>
+  </div>;
+}
+function KnowledgeBtn({agentId}){
+  const [open,setOpen]=useState(false);
+  return <>
+    <button className="btn ghost" onClick={()=>setOpen(true)}>Knowledge base</button>
+    {open && <KnowledgeModal agentId={agentId} onClose={()=>setOpen(false)}/>}
+  </>;
+}
+function KnowledgeModal({agentId,onClose}){
+  const [rows,setRows]=useState(null); const [f,setF]=useState({title:"",text:""}); const [busy,setBusy]=useState(false);
+  const load=useCallback(async()=>{ setRows(await api("/api/knowledge?agent_id="+agentId)); },[agentId]);
+  useEffect(()=>{ load().catch(()=>setRows([])); },[load]);
+  async function add(){ if(!f.title||!f.text)return; setBusy(true);
+    try{ await api("/api/knowledge",{method:"POST",body:{agent_id:agentId,title:f.title,text:f.text}}); setF({title:"",text:""}); toast("Added to knowledge"); load(); }catch(e){ toast(e.message,"err"); } setBusy(false); }
+  return <Modal title="Knowledge base" onClose={onClose} wide
+    footer={<><button className="btn" disabled={busy} onClick={add}>{busy?"Adding…":"Add to knowledge"}</button><button className="btn ghost" onClick={onClose}>Done</button></>}>
+    <div className="hint" style={{marginTop:0}}>Add business info the agent answers from (pricing, FAQs, how it works).</div>
+    {rows && rows.length>0 && <div style={{margin:"12px 0"}}>{rows.map(s=>(<div key={s.id} className="krow"><span>{s.title}</span>
+      <ConfirmBtn onConfirm={async()=>{ await api("/api/knowledge/"+s.id,{method:"DELETE"}); load(); }}/></div>))}</div>}
+    <div className="field"><label>Title</label><input value={f.title} onChange={e=>setF({...f,title:e.target.value})} placeholder="Pricing FAQ"/></div>
+    <div className="field"><label>Content</label><textarea rows="6" value={f.text} onChange={e=>setF({...f,text:e.target.value})} placeholder="Paste your pricing, FAQs, service details…"></textarea></div>
+  </Modal>;
+}
+
+// ============ TEAM ============
+function Team(){
+  const [rows,setRows]=useState(null); const [show,setShow]=useState(false); const [edit,setEdit]=useState(null);
+  const load=useCallback(async()=>{ setRows(await api("/api/team")); },[]);
+  useEffect(()=>{ load().catch(()=>setRows([])); },[load]);
+  async function del(id){ try{ await api("/api/team/"+id,{method:"DELETE"}); toast("Member removed"); load(); }catch(e){ toast(e.message,"err"); } }
+  return (<div className="content">
+    <div className="phead"><div className="htitle">Team members</div><div className="hspace"></div>
+      <button className="btn sm" onClick={()=>setShow(true)}><Icon name="plus" size={15}/>Add member</button></div>
+    <div className="card" style={{overflow:"hidden"}}>
+      {!rows?<Loader/>: rows.length===0?<Empty icon="team" title="No team members yet" hint="Add teammates who can take over chats. Agents alert them on WhatsApp during handover." cta="Add member" onCta={()=>setShow(true)}/>:
+      <table><thead><tr><th>Name</th><th>Contact number</th><th>Role</th><th></th></tr></thead>
+        <tbody>{rows.map(m=>(<tr key={m.id}>
+          <td className="tname">{m.name}</td>
+          <td><span className="mono">{m.wa_id}</span></td>
+          <td className="tsub">{m.role||"—"}</td>
+          <td style={{textAlign:"right"}}><span style={{display:"inline-flex",gap:6,justifyContent:"flex-end"}}>
+            <button className="btn ghost icon sm" title="Edit" onClick={()=>setEdit(m)}><Icon name="edit" size={15}/></button>
+            <ConfirmBtn onConfirm={()=>del(m.id)}/></span></td>
+        </tr>))}</tbody></table>}
+    </div>
+    {show && <TeamModal onClose={()=>setShow(false)} onSaved={()=>{ setShow(false); toast("Member added"); load(); }}/>}
+    {edit && <TeamModal member={edit} onClose={()=>setEdit(null)} onSaved={()=>{ setEdit(null); toast("Member updated"); load(); }}/>}
+  </div>);
+}
+function TeamModal({member,onClose,onSaved}){
+  const isEdit=!!(member&&member.id);
+  const [f,setF]=useState({name:member?.name||"",wa_id:member?.wa_id||"",role:member?.role||""});
+  const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
+  const set=(k)=>(e)=>setF({...f,[k]:e.target.value});
+  async function save(){ setErr(""); setBusy(true);
+    try{ if(isEdit) await api("/api/team/"+member.id,{method:"PUT",body:f}); else await api("/api/team",{method:"POST",body:f}); onSaved(); }
+    catch(e){ setErr(e.message); setBusy(false); } }
+  return <Modal title={isEdit?"Edit team member":"Add team member"} onClose={onClose}
+    footer={<><button className="btn" disabled={busy} onClick={save}>{busy?"Saving…":(isEdit?"Save changes":"Add member")}</button><button className="btn ghost" onClick={onClose}>Cancel</button></>}>
+    <div className="field"><label>Name</label><input value={f.name} onChange={set("name")} placeholder="Alex"/></div>
+    <div className="field"><label>Contact number (country code, no +)</label><input value={f.wa_id} onChange={set("wa_id")} placeholder="15550001234"/></div>
+    <div className="field"><label>Role (optional)</label><input value={f.role} onChange={set("role")} placeholder="Sales"/></div>
+    <div className="hint">This member is alerted on WhatsApp when an agent hands a chat over to them.</div>
+    {err && <div className="errbar">{err}</div>}
+  </Modal>;
+}
+
+// ============ INTEGRATIONS ============
+function Integrations(){
+  const [rows,setRows]=useState(null); const [keyModal,setKeyModal]=useState(null);
+  const load=useCallback(async()=>{ setRows(await api("/api/integrations")); },[]);
+  useEffect(()=>{ load().catch(()=>setRows([])); },[load]);
+  const has=(k)=>rows&&rows.find(r=>r.kind===k);
+  async function connectGoogle(){ try{ const r=await api("/api/integrations/google/url"); window.open(r.url,"_blank"); }catch(e){ toast("Google connect error: "+e.message,"err"); } }
+  return (<div className="content">
+    <div className="phead"><div className="htitle">Integrations</div></div>
+    <div className="cardgrid">
+      <IntCard title="Claude" desc="Powers your AI agents" on={!!has("claude")} onConnect={()=>setKeyModal({kind:"claude",title:"Claude"})}/>
+      <IntCard title="OpenAI" desc="Optional alternate model" on={!!has("openai")} onConnect={()=>setKeyModal({kind:"openai",title:"OpenAI"})}/>
+      <IntCard title="Google Calendar" desc="Agents book real meetings" on={!!has("google_calendar")} onConnect={connectGoogle}/>
+    </div>
+    {keyModal && <KeyModal kind={keyModal.kind} title={keyModal.title} onClose={()=>setKeyModal(null)} onSaved={()=>{ setKeyModal(null); toast("Connected"); load(); }}/>}
+  </div>);
+}
+function KeyModal({kind,title,onClose,onSaved}){
+  const [key,setKey]=useState(""); const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
+  async function save(){ if(!key.trim()){ setErr("Please paste your API key."); return; } setErr(""); setBusy(true);
+    try{ await api("/api/integrations",{method:"POST",body:{kind,credentials:{api_key:key.trim()}}}); onSaved(); }catch(e){ setErr("Could not save: "+e.message); setBusy(false); } }
+  return <Modal title={"Connect "+title} onClose={onClose}
+    footer={<><button className="btn" disabled={busy} onClick={save}>{busy?"Saving…":"Save key"}</button><button className="btn ghost" onClick={onClose}>Cancel</button></>}>
+    <div className="field"><label>{title} API key</label>
+      <input type="password" value={key} onChange={e=>setKey(e.target.value)} placeholder={kind==="claude"?"sk-ant-…":"sk-…"} autoFocus/>
+      <div className="hint">Your key is stored securely and never shown again.</div></div>
+    {err && <div className="errbar">{err}</div>}
+  </Modal>;
+}
+function IntCard({title,desc,on,onConnect}){
+  return <div className="card pad hoverable">
+    <div style={{display:"flex",alignItems:"center",marginBottom:8}}>
+      <div style={{fontWeight:700}}>{title}</div>
+      <span className={"tag "+(on?"green":"grey")} style={{marginLeft:"auto"}}><span className="dot"></span>{on?"Connected":"Not connected"}</span>
+    </div>
+    <div style={{fontSize:12.5,color:"var(--muted)",marginBottom:14}}>{desc}</div>
+    <button className="btn ghost sm" onClick={onConnect}>{on?"Reconnect":"Connect"}</button>
+  </div>;
+}
+
+// ============ INBOX ============
+function fmtTime(ts){
+  if(!ts) return "";
+  const d=new Date(ts); const now=new Date();
+  const t=d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  if(d.toDateString()===now.toDateString()) return t;
+  return d.toLocaleDateString([], {day:"2-digit",month:"short"})+" "+t;
+}
+function ticks(status){
+  if(status==="read") return <span style={{color:"var(--wa)"}}>✓✓</span>;
+  if(status==="delivered") return <span style={{opacity:.6}}>✓✓</span>;
+  if(status==="sent") return <span style={{opacity:.6}}>✓</span>;
+  if(status==="failed") return <span style={{color:"var(--err)"}}>✕</span>;
+  return null;
+}
+function Inbox(){
+  const [convs,setConvs]=useState(null); const [active,setActive]=useState(null);
+  const [tab,setTab]=useState("all"); const [camps,setCamps]=useState([]);
+  const [agentMap,setAgentMap]=useState({}); const [memberMap,setMemberMap]=useState({}); const [campMap,setCampMap]=useState({});
+  const load=useCallback(async()=>{ setConvs(await api("/api/inbox")); },[]);
+  useEffect(()=>{ load().catch(()=>setConvs([])); const t=setInterval(()=>load().catch(()=>{}),6000); return ()=>clearInterval(t); },[load]);
+  useEffect(()=>{
+    api("/api/campaigns").then(cs=>{ setCamps(cs); const m={}; cs.forEach(c=>m[c.id]=c.name); setCampMap(m); }).catch(()=>{});
+    api("/api/agents").then(a=>{ const m={}; a.forEach(x=>m[x.id]=x.name); setAgentMap(m); }).catch(()=>{});
+    api("/api/team").then(t=>{ const m={}; t.forEach(x=>m[x.id]=x.name); setMemberMap(m); }).catch(()=>{});
+  },[]);
+  const shown=(convs||[]).filter(c=> tab==="all" ? true : tab==="none" ? !c.campaign_id : c.campaign_id===tab);
+  return (<div className="content" style={{padding:0}}>
+    <div className="inbox">
+      <div className="convcol">
+        <div className="convtabs">
+          <div className={"segtab "+(tab==="all"?"on":"")} onClick={()=>setTab("all")}>All</div>
+          {camps.map(c=>(<div key={c.id} className={"segtab "+(tab===c.id?"on":"")} onClick={()=>setTab(c.id)}>{c.name}</div>))}
+        </div>
+        <div className="convlist">
+          {!convs?<Loader/>: shown.length===0?<div style={{padding:22,fontSize:12.5,color:"var(--muted)",textAlign:"center"}}>No conversations{tab!=="all"?" in this campaign":""} yet.</div>:
+          shown.map(c=>(<div key={c.id} className={"convitem "+(active&&active.id===c.id?"on":"")} onClick={()=>setActive(c)}>
+            <div className="uav sm round">{ini(c.contact_name||c.wa_id)}</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:6}}><span style={{fontWeight:600,fontSize:13,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.contact_name||c.wa_id}</span>
+                {c.handled_by==="human" && <span className="tag amber" style={{padding:"1px 7px",fontSize:10}}>human</span>}</div>
+              <div style={{fontSize:11.5,color:"var(--muted)",display:"flex",alignItems:"center",gap:5}}>
+                <span className="wdot" style={{background:c.window_open?"var(--wa)":"#CBD5E1"}}></span>
+                {c.campaign_id&&campMap[c.campaign_id]?campMap[c.campaign_id]:(c.window_open?"open":"closed")}</div>
+            </div>
+            {c.unread>0 && <span className="badge">{c.unread}</span>}
+          </div>))}
+        </div>
+      </div>
+      <div className="convmain">
+        {active ? <ChatView key={active.id} conv={active} campMap={campMap} agentMap={agentMap} memberMap={memberMap} onDeleted={()=>{ setActive(null); load(); }}/> :
+          <div className="emptychat" style={{display:"grid",placeItems:"center",height:"100%",fontSize:13}}>✦ Select a conversation ✦</div>}
+      </div>
+    </div>
+  </div>);
+}
+function MediaView({url,kind,name}){
+  const caption = name && !/^\[[^\]]*\]$/.test(name) ? name : "";
+  if(kind==="image") return <div className="mediawrap">
+    <img src={url} alt="" className="mediaimg" onClick={()=>window.open(url,"_blank")}/>
+    <div className="mediabar"><a href={url} download className="medialink"><Icon name="download" size={13}/>Download</a></div>
+    {caption&&<div className="mediacap">{caption}</div>}</div>;
+  if(kind==="video") return <div className="mediawrap"><video src={url} controls className="mediaimg"/>
+    <div className="mediabar"><a href={url} download className="medialink"><Icon name="download" size={13}/>Download</a></div>
+    {caption&&<div className="mediacap">{caption}</div>}</div>;
+  if(kind==="audio") return <audio src={url} controls style={{maxWidth:230}}/>;
+  return <div className="filecard"><div className="ficon"><Icon name="file" size={17}/></div>
+    <div style={{flex:1,minWidth:0}}><div className="fname">{caption||"Document"}</div>
+      <div className="mediabar"><a href={url} target="_blank" rel="noreferrer" className="medialink">View</a>
+        <a href={url} download className="medialink"><Icon name="download" size={13}/>Download</a></div></div></div>;
+}
+function ChatView({conv,campMap,agentMap,memberMap,onDeleted}){
+  const [msgs,setMsgs]=useState(null); const [text,setText]=useState(""); const [busy,setBusy]=useState(false);
+  const [handledBy,setHandledBy]=useState(conv.handled_by);
+  const [windowOpen,setWindowOpen]=useState(conv.window_open);
+  const [sending,setSending]=useState(false);
+  const scRef=useRef(); const fileRef=useRef();
+  const load=useCallback(async()=>{
+    const r=await api("/api/inbox/"+conv.id+"/messages");
+    if(Array.isArray(r)){ setMsgs(r); } else { setMsgs(r.messages||[]); setWindowOpen(r.window_open); if(r.handled_by) setHandledBy(r.handled_by); }
+  },[conv.id]);
+  useEffect(()=>{ load().catch(()=>setMsgs([])); const t=setInterval(()=>load().catch(()=>{}),5000); return ()=>clearInterval(t); },[load]);
+  useEffect(()=>{ if(scRef.current) scRef.current.scrollTop=scRef.current.scrollHeight; },[msgs]);
+  async function takeover(){ await api("/api/inbox/"+conv.id+"/takeover",{method:"POST"}); setHandledBy("human"); toast("You took over"); }
+  async function handback(){ await api("/api/inbox/"+conv.id+"/handback",{method:"POST"}); setHandledBy("agent"); toast("Handed back to agent"); }
+  async function send(){ if(!text.trim())return; setBusy(true);
+    try{ await api("/api/inbox/"+conv.id+"/reply",{method:"POST",body:{text}}); setText(""); await load(); }catch(e){ toast(e.message,"err"); } setBusy(false); }
+  async function sendMediaFile(e){ const file=e.target.files[0]; if(!file)return; setSending(true);
+    try{ const fd=new FormData(); fd.append("file",file); await uploadFile("/api/inbox/"+conv.id+"/media",fd); await load(); toast("Sent"); }
+    catch(err){ toast(err.message,"err"); }
+    setSending(false); if(fileRef.current) fileRef.current.value="";
+  }
+  async function del(withLead){ if(!confirm(withLead?"Delete this chat AND the lead permanently?":"Delete this chat?"))return;
+    await api("/api/inbox/"+conv.id+(withLead?"?lead=true":""),{method:"DELETE"}); toast("Chat deleted"); onDeleted(); }
+  const agentName = conv.active_agent_id && agentMap[conv.active_agent_id];
+  const memberName = conv.handoff_member_id && memberMap[conv.handoff_member_id];
+  const campName = conv.campaign_id && campMap[conv.campaign_id];
+  return (<div className="chatwrap">
+    <div className="chathead">
+      <div className="uav sm round">{ini(conv.contact_name||conv.wa_id)}</div>
+      <div style={{flex:1,minWidth:0}}><div style={{fontWeight:600,fontSize:13.5}}>{conv.contact_name||conv.wa_id}</div>
+        <div style={{fontSize:11,color:"var(--muted)"}}>{conv.wa_id}</div></div>
+      {handledBy==="human" ? <button className="btn ghost sm" onClick={handback}>Give back to agent</button>
+        : <button className="btn ghost sm" onClick={takeover}>Take over</button>}
+      <DelChat onDel={del}/>
+    </div>
+    <div className="chatinfo">
+      {campName && <span className="chip"><span className="cl">Campaign</span><b>{campName}</b></span>}
+      <span className="chip"><span className="cl">Agent</span><b>{handledBy==="human"?"Human handling":(agentName||"No agent assigned")}</b></span>
+      {memberName && <span className="chip" style={{background:"var(--warnbg)",borderColor:"#F3DCB4"}}><span className="cl">Assigned to</span><b>{memberName}</b></span>}
+      <span className="chip"><span className="wdot" style={{background:windowOpen?"var(--wa)":"#CBD5E1"}}></span>{windowOpen?"24h window open":"window closed"}</span>
+    </div>
+    <div className="chatscroll" ref={scRef}>
+      {!msgs?<div style={{display:"grid",placeItems:"center",height:"100%"}}><div className="spin"></div></div> :
+       msgs.map(m=>(<div key={m.id} className={"bubble "+(m.direction==="in"?"lead":"agent")}>
+         {m.media_url ? <MediaView url={m.media_url} kind={m.msg_type} name={m.body}/> : <span>{m.body}</span>}
+         <div className="meta"><span>{fmtTime(m.created_at)}</span>{m.direction==="out" && <span title={m.status==="failed"?(m.error||"Delivery failed"):undefined}>{ticks(m.status)}</span>}</div>
+         {m.direction==="out" && m.status==="failed" && <div className="msgerr">⚠<span>{m.error||"Delivery failed"}</span></div>}
+         {m.sent_by&&m.sent_by.startsWith("agent")&&<div className="act">🤖 {m.sent_by.replace("agent:","")}</div>}
+         {m.sent_by&&m.sent_by.startsWith("human")&&<div className="act">👤 {m.sent_by.replace("human:","")}</div>}
+         {m.sent_by==="template"&&<div className="act">📋 template</div>}
+       </div>))}
+    </div>
+    <div className="chatinput">
+      <input ref={fileRef} type="file" style={{display:"none"}} onChange={sendMediaFile}/>
+      <button className="btn ghost icon" disabled={!windowOpen||sending} title="Attach file / photo" onClick={()=>fileRef.current&&fileRef.current.click()}><Icon name={sending?"upload":"paperclip"} size={18}/></button>
+      <input value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} placeholder={windowOpen?"Type a reply…":"24h window closed — use a template"} disabled={!windowOpen}/>
+      <button className="btn wa" disabled={busy||!windowOpen} onClick={send} title="Send"><Icon name="send" size={19}/></button>
+    </div>
+  </div>);
+}
+function DelChat({onDel}){
+  const [open,setOpen]=useState(false);
+  return <span style={{position:"relative"}}>
+    <button className="btn ghost icon sm" onClick={()=>setOpen(!open)} title="Delete"><Icon name="trash" size={15}/></button>
+    {open && <div className="pop" style={{right:0,left:"auto"}}>
+      <div className="popitem" onClick={()=>{ setOpen(false); onDel(false); }}>Delete chat</div>
+      <div className="popitem" style={{color:"var(--err)"}} onClick={()=>{ setOpen(false); onDel(true); }}>Delete chat + lead</div>
+    </div>}
+  </span>;
+}
+
+// ============ SHELL ============
+const SCREENS = {
+  Dashboard:{c:Dashboard,sub:"Everything at a glance",icon:"dashboard"},
+  Numbers:{c:Numbers,sub:"Manage your WhatsApp numbers",icon:"phone"},
+  Templates:{c:Templates,sub:"Templates by WhatsApp account",icon:"template"},
+  Broadcast:{c:Broadcast,sub:"Send campaigns, assign agents",icon:"megaphone"},
+  Inbox:{c:Inbox,sub:"Live conversations",icon:"inbox"},
+  Leads:{c:Leads,sub:"Lead groups, uploads, statuses",icon:"users"},
+  Agents:{c:Agents,sub:"Build AI agents",icon:"robot"},
+  Team:{c:Team,sub:"People who take over chats",icon:"team"},
+  Integrations:{c:Integrations,sub:"Connect models and calendar",icon:"plug"},
+};
+const NAV=[
+  ["Overview",["Dashboard"]],
+  ["Messaging",["Numbers","Templates","Broadcast","Inbox"]],
+  ["Data",["Leads"]],
+  ["Automation",["Agents","Team","Integrations"]],
+];
+function Shell({user,onOut}){
+  const [screen,setScreen]=useState("Dashboard");
+  const S = SCREENS[screen]; const Comp = S.c;
+  return (<div className="shell">
+    <aside className="nav">
+      <div className="brand"><div className="bd">MW</div><div><div className="bn">MyWhat_app</div><div className="bs">WhatsApp Platform</div></div></div>
+      {NAV.map(([sec,items])=>(<div key={sec}>
+        <div className="navsec">{sec}</div>
+        {items.map(name=>(<div key={name} className={"navitem "+(screen===name?"on":"")} onClick={()=>setScreen(name)}>
+          <Icon name={SCREENS[name].icon} size={17}/>{name}</div>))}
+      </div>))}
+      <div className="navspace"></div>
+      <div className="navuser"><div className="uav">{ini(user.name)}</div>
+        <div style={{flex:1,minWidth:0}}><div style={{fontSize:13,fontWeight:600,color:"var(--ink)"}}>{user.name}</div><div style={{fontSize:10.5,color:"var(--muted)",textTransform:"capitalize"}}>{user.role}</div></div>
+        <button className="btn ghost icon sm" title="Sign out" onClick={onOut}><Icon name="logout" size={16}/></button>
+      </div>
+    </aside>
+    <main className="main">
+      <div className="topbar"><div><h1>{screen}</h1><div className="ts">{S.sub}</div></div></div>
+      <Comp/>
+    </main>
+  </div>);
+}
+
+// ============ ROOT ============
+function Root(){
+  const [user,setUser]=useState(null); const [checking,setChecking]=useState(true);
+  useEffect(()=>{ (async()=>{
+    if(!tokenStore.get()){ setChecking(false); return; }
+    try{ const r = await api("/api/auth/me"); setUser(r.user); }catch{ tokenStore.clear(); }finally{ setChecking(false); }
+  })(); },[]);
+  if(checking) return <div className="center"><div className="spin"></div></div>;
+  return <><Toaster/>{!user ? <Login onIn={setUser}/> : <Shell user={user} onOut={()=>{ tokenStore.clear(); setUser(null); }}/>}</>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<Root/>);
+</script>
+</body>
+</html>
